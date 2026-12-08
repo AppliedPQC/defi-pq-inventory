@@ -1,0 +1,16 @@
+id: unupgradeable-signature-check
+severity: medium
+title: Contract that cannot change accepts signatures Shor's algorithm breaks
+threatClass: quantum
+target: [contract]
+condition:
+  primitive: signature
+  nistQuantumSecurityLevel: 0
+  owner: [protocol]
+  upgradeable: false
+action: >
+  It will accept these signatures for as long as the chain runs, including ones
+  made with a key a quantum attacker has recovered, and after the signer has
+  moved to a post-quantum key. Nobody can migrate it. List what each signature
+  authorises here (for permit, the holder's allowance), and plan how users exit
+  or how the base layer stops honouring the old keys.

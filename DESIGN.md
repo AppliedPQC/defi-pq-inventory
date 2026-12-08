@@ -401,6 +401,41 @@ on appliedpqc.io. For each protocol it gives:
 A second table ranks shared infrastructure by how many protocols depend on it,
 which shows where one migration would cover the most protocols.
 
+### Chain sweep
+
+`pqinv sweep` covers a whole chain rather than one protocol: every contract the
+chain's Blockscout explorer lists (`listcontracts`, verified or not), read at
+one pinned block. It runs only the bytecode detectors, so it needs no source,
+no discovery config and no seeds:
+
+- **Precompile calls**: the address operand must be a constant followed on a
+  symbolic stack, first within each basic block, then breadth-first from the
+  entry point across every jump to a known target (internal-function return
+  addresses included), keeping only constants that can be jump targets,
+  precompile addresses or masks, within a budget of 20,000 blocks per code. A
+  call that only a single block shows, in code the finished search never
+  reached, is set apart as unreached: most often a factory's embedded child
+  creation code;
+- **Signature selectors**: `isValidSignature`, `permit`, `validateUserOp`;
+- **Proxies**: EIP-1167 clones from the code; EIP-1967, beacon, EIP-1822,
+  ZeppelinOS and Safe proxies from their slot at the block. A slot constant
+  with an empty slot is not a proxy: UUPS implementations carry the constant
+  too.
+
+It writes a CBOM of every contract with a finding and the proxies in front of
+them, `contracts.csv` (one row per contract), every distinct runtime code, and
+coverage with a recall check: verified contracts whose ABI has `permit()`
+should be found calling `ecrecover`. A contract whose own code dispatches
+`permit`, ERC-1271 or ERC-4337 gets `role: user` (an execution account), and a
+proxy takes the role of the code it runs. `--reuse DIR` rebuilds a sweep from an
+earlier run's `contracts.csv` and `code.jsonl.gz` at the same block, with no
+network, re-running the current detectors.
+
+The sweep says nothing about who controls a contract: `upgradeable: false` means
+only that its own code cannot change, not that no caller can switch to a
+replacement. The per-protocol scan reads that from the permission graph.
+Metis Andromeda is the first chain.
+
 ## Seeds for the dataset
 
 `seeds/<protocol>.toml` per protocol, reviewed by pull request:
@@ -449,6 +484,7 @@ pqinv src ./contracts               # source only, no RPC: for a protocol's own 
 pqinv dataset seeds/ -o dataset/    # every protocol in seeds/, plus infra/, plus the summary
 pqinv infra infra/chainlink.toml    # one infrastructure CBOM
 pqinv diff old.json new.json        # what changed between two inventories
+pqinv sweep metis --block N -o out/ # every contract on a chain, bytecode detectors only
 pqinv analyze cbom.json -o out/     # offline: enriched cbom.json, report.json, report.md
               [--rules DIR] [--margins FILE] [--no-validate]
 ```
@@ -501,7 +537,7 @@ runtime.
 pqinv/
   manifest.py   rpc.py (cached client)   discovery.py (l2b wrapper, discovered.json reader)
   fetch.py      detect/source/ (Slither plugin)   detect/bytecode.py
-  exposure.py   deps.py   offchain.py
+  exposure.py   deps.py   offchain.py   explorer.py (Blockscout contract lists)   sweep.py
   cbom.py   report.py   dataset.py   cli.py
   analyze/  surfaces.py   margins.py   rules.py   concentration.py
   rules/        analysis rules, one YAML file each

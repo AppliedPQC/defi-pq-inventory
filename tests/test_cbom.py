@@ -45,3 +45,13 @@ def test_set_prop_replaces_and_add_prop_appends():
     c.add_prop("note", "b")
     assert c.prop("surface") == "evm-precompiles"
     assert c.props("note") == ["a", "b"]
+
+
+def test_large_cbom_is_validated_item_by_item(tornado, monkeypatch):
+    monkeypatch.setattr(cbom, "SPLIT", 2)
+    assert cbom.validate(tornado) == []
+    tornado["components"][1]["cryptoProperties"]["assetType"] = "pairing"
+    tornado["components"].append(dict(tornado["components"][0]))
+    errors = cbom.validate(tornado)
+    assert any(e.startswith("components/1/cryptoProperties/assetType") for e in errors)
+    assert any("non-unique" in e for e in errors)
