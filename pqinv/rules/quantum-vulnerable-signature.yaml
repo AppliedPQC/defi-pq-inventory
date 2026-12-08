@@ -1,0 +1,15 @@
+id: quantum-vulnerable-signature
+severity: high
+title: Signature scheme broken by Shor's algorithm, in code the protocol can change
+threatClass: quantum
+target: [contract, key]
+condition:
+  algorithmFamily: [ECDSA, EdDSA, DSA, Schnorr, BLS]
+  primitive: signature
+  owner: [protocol]          # user accounts and the base layer are routed by owner
+  upgradeable: true
+action: >
+  Plan the move to a post-quantum scheme (ML-DSA or SLH-DSA) behind the
+  contract's upgrade path, and record which authority must approve it.
+reference:
+  - https://csrc.nist.gov/pubs/fips/204/final

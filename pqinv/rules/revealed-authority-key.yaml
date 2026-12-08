@@ -1,0 +1,13 @@
+id: revealed-authority-key
+severity: high
+title: Upgrade or admin key whose public key is already on chain
+threatClass: quantum
+target: [key]
+condition:
+  finding: authority
+  exposure: [revealed-tx, revealed-sig]
+  nistQuantumSecurityLevel: 0
+action: >
+  A quantum attacker could recover this key from its public key. Plan to move
+  the authority to a key that has not been revealed, or to a post-quantum
+  scheme, and keep a timelock long enough to react.

@@ -1,0 +1,13 @@
+id: shor-broken-primitive
+severity: medium
+title: Primitive broken by Shor's algorithm
+threatClass: quantum
+target: [algorithm]
+condition:
+  nistQuantumSecurityLevel: 0
+action: >
+  Put it in the migration plan. NIST IR 8547 deprecates quantum-vulnerable
+  public-key algorithms after 2030 and disallows them after 2035. If the
+  protocol cannot change it, plan how to bound the exposure instead.
+reference:
+  - https://csrc.nist.gov/pubs/ir/8547/final
