@@ -116,6 +116,24 @@ def _finding_md(a: Analysis, f: Finding) -> list[str]:
     return lines
 
 
+MANY = 5  # more findings than this for one rule, surface and owner are listed in short
+SHOWN = 10
+
+
+def _many_md(a: Analysis, fs: list[Finding]) -> list[str]:
+    f = fs[0]
+    sev = Counter(x.severity for x in fs)
+    lines = [f"- `{f.rule.id}`: {f.rule.title}. **{len(fs):,} findings** ("
+             + ", ".join(f"{sev[s]:,} {s}" for s in SEVERITIES if sev[s]) + ").",
+             f"  - Action: {f.rule.action}"]
+    for x in fs[:SHOWN]:
+        lines.append(f"  - {_name(a, x.subject)}"
+                     + (f", through `{x.algorithm}`" if x.algorithm and x.algorithm != x.subject else ""))
+    if len(fs) > SHOWN:
+        lines.append(f"  - and {len(fs) - SHOWN:,} more, listed in report.json.")
+    return lines
+
+
 def to_markdown(a: Analysis) -> str:
     title = a.subject["name"] if a.subject else "CBOM"
     out = [f"# Post-quantum analysis: {title}", ""]
@@ -150,8 +168,9 @@ def to_markdown(a: Analysis) -> str:
                        + ", ".join(SURFACE_TITLES.get(s, s) for s in c.surfaces) + ".")
             out.append("  - Algorithms: " + ", ".join(f"`{r}`" for r in c.algorithms) + ".")
             if c.contracts:
-                out.append("  - Contracts that depend on it: "
-                           + ", ".join(_name(a, r) for r in c.contracts) + ".")
+                shown = ", ".join(_name(a, r) for r in c.contracts[:SHOWN])
+                more = f", and {len(c.contracts) - SHOWN:,} more in report.json" if len(c.contracts) > SHOWN else ""
+                out.append(f"  - {len(c.contracts):,} contracts depend on it: {shown}{more}.")
         out.append("")
     else:
         out += ["None found.", ""]
@@ -170,8 +189,15 @@ def to_markdown(a: Analysis) -> str:
             if not gs:
                 continue
             out += [f"**{GROUPS[g]}**", ""]
+            by_rule: dict[str, list[Finding]] = {}
             for f in gs:
-                out += _finding_md(a, f)
+                by_rule.setdefault(f.rule.id, []).append(f)
+            for rule_findings in by_rule.values():
+                if len(rule_findings) <= MANY:
+                    for f in rule_findings:
+                        out += _finding_md(a, f)
+                else:
+                    out += _many_md(a, rule_findings)
             out.append("")
     if not a.findings:
         out += ["None.", ""]
@@ -184,6 +210,18 @@ def to_markdown(a: Analysis) -> str:
     else:
         out.append("No component to place.")
     out.append("")
+    if len(undetermined) > MANY * 4:
+        groups: dict[tuple[str, ...], list] = {}
+        for p in undetermined:
+            groups.setdefault(p.candidates if p.how != "invalid" else ("invalid",), []).append(p)
+        for cands, ps in sorted(groups.items(), key=lambda x: -len(x[1])):
+            what = ("not one of the nine surfaces" if cands == ("invalid",) else
+                    "an authority over nothing with a surface" if cands == SURFACES else
+                    "one of " + ", ".join(f"`{c}`" for c in cands) if cands else "no candidate surface")
+            out.append(f"- {len(ps):,} components, {what}: "
+                       + ", ".join(f"`{p.ref}`" for p in ps[:SHOWN])
+                       + (f", and {len(ps) - SHOWN:,} more in report.json." if len(ps) > SHOWN else "."))
+        undetermined = []
     for p in undetermined:
         if p.how == "invalid":
             out.append(f"- {_name(a, p.ref)}: `{p.candidates[0]}` is not one of the nine surfaces.")

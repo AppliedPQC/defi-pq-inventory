@@ -31,10 +31,46 @@ def _validator():
     return Draft7Validator(found[SCHEMAS[0]].contents, registry=registry)
 
 
+@cache
+def _part(definition: str):
+    from jsonschema import Draft7Validator
+
+    return Draft7Validator({"$ref": f"{SCHEMA_BASE}{SCHEMAS[0]}#/definitions/{definition}"},
+                           registry=_validator()._registry)
+
+
+def _lines(errors, prefix: tuple = ()) -> list[str]:
+    errors = sorted(errors, key=lambda e: [str(p) for p in e.absolute_path])
+    return [f"{'/'.join(map(str, (*prefix, *e.absolute_path))) or '<root>'}: {e.message}" for e in errors]
+
+
+# The schema requires the top-level components and dependencies to be unique, and
+# jsonschema checks that by comparing every pair: quadratic, and minutes for a
+# chain-wide CBOM. Past this many items, each item is validated on its own and
+# uniqueness is checked through canonical JSON, which gives the same answer.
+SPLIT = 200
+
+
 def validate(doc: dict[str, Any]) -> list[str]:
     """Schema errors against the official CycloneDX 1.6 schema, as readable lines."""
-    errors = sorted(_validator().iter_errors(doc), key=lambda e: [str(p) for p in e.absolute_path])
-    return [f"{'/'.join(map(str, e.absolute_path)) or '<root>'}: {e.message}" for e in errors]
+    big = {k: doc[k] for k in ("components", "dependencies")
+           if isinstance(doc.get(k), list) and len(doc[k]) > SPLIT}
+    if not big:
+        return _lines(_validator().iter_errors(doc))
+    shell = {**doc, **{k: [] for k in big}}
+    out = _lines(_validator().iter_errors(shell))
+    for key, definition in (("components", "component"), ("dependencies", "dependency")):
+        items = big.get(key)
+        if items is None:
+            continue
+        seen: set[str] = set()
+        for i, item in enumerate(items):
+            out += _lines(_part(definition).iter_errors(item), (key, i))
+            canonical = json.dumps(item, sort_keys=True, separators=(",", ":"))
+            if canonical in seen:
+                out.append(f"{key}: has non-unique elements (item {i})")
+            seen.add(canonical)
+    return out
 
 
 def load(path: Path) -> dict[str, Any]:

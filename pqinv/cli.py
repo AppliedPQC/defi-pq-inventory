@@ -46,6 +46,45 @@ def _analyze(args: argparse.Namespace) -> int:
     return 0
 
 
+def _sweep(args: argparse.Namespace) -> int:
+    from dataclasses import asdict
+
+    from . import explorer, sweep
+    from .rpc import RPC, Cache, RPCError
+
+    info = sweep.CHAINS[args.chain]
+    out = Path(args.output)
+    out.mkdir(parents=True, exist_ok=True)
+    if args.listed:
+        listed = [explorer.Listed(**{**d, "abi_functions": tuple(d["abi_functions"])})
+                  for d in map(json.loads, Path(args.listed).read_text().splitlines())]
+    else:
+        listed = explorer.list_contracts(args.explorer or info["explorer"])
+        with open(out / "contracts.listed.jsonl", "w") as f:
+            for r in listed:
+                f.write(json.dumps(asdict(r)) + "\n")
+    if args.reuse:
+        s = sweep.reuse(args.chain, listed, args.reuse, args.block)
+    else:
+        rpc = RPC(None if args.offline else (args.rpc or info["rpc"]), info["chain_id"],
+                  Cache(args.cache or out / "rpc-cache.sqlite"), workers=args.workers)
+        try:
+            s = sweep.run(args.chain, listed, rpc, args.block)
+        except RPCError as e:
+            print(f"pqinv: {e}", file=sys.stderr)
+            return 2
+    cov = sweep.write(s, out)
+    errors = cbom.validate(cbom.load(out / "cbom.json"))
+    if errors:
+        print("pqinv: the sweep CBOM failed schema validation (a bug in pqinv):", file=sys.stderr)
+        for e in errors[:20]:
+            print(f"  {e}", file=sys.stderr)
+        return 1
+    print(json.dumps({k: cov[k] for k in ("listed", "withCodeAtBlock", "uniqueCode", "findingKinds",
+                                          "contractsByPrecompile", "rpcRequests")}))
+    return 0
+
+
 def main(argv: list[str] | None = None) -> int:
     p = argparse.ArgumentParser(prog="pqinv", description="Post-quantum inventory for DeFi protocols.")
     p.add_argument("--version", action="version", version=f"pqinv {__version__}")
@@ -58,6 +97,20 @@ def main(argv: list[str] | None = None) -> int:
     a.add_argument("--margins", type=Path, help="a margin table YAML file (default: the built-in table)")
     a.add_argument("--no-validate", action="store_true", help="skip schema validation of input and output")
     a.set_defaults(func=_analyze)
+
+    w = sub.add_parser("sweep", help="every contract on a chain, at one block, through the bytecode detectors")
+    w.add_argument("chain", choices=["metis"], help="the chain")
+    w.add_argument("--block", type=int, required=True, help="the pinned block")
+    w.add_argument("-o", "--output", type=Path, required=True, help="directory for the CBOM and coverage")
+    w.add_argument("--listed", type=Path, help="a contract list from an earlier run, instead of the explorer")
+    w.add_argument("--rpc", help="JSON-RPC URL (default: the chain's public endpoint)")
+    w.add_argument("--explorer", help="Blockscout URL (default: the chain's explorer)")
+    w.add_argument("--cache", type=Path, help="the RPC cache file (default: OUTPUT/rpc-cache.sqlite)")
+    w.add_argument("--offline", action="store_true", help="answer from the cache only")
+    w.add_argument("--reuse", type=Path, help="rebuild from an earlier run's output at the same block, "
+                                              "with no network, re-running the current detectors")
+    w.add_argument("--workers", type=int, default=4, help="parallel RPC requests")
+    w.set_defaults(func=_sweep)
 
     args = p.parse_args(argv)
     return args.func(args)

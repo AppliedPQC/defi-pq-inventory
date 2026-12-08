@@ -105,8 +105,11 @@ def test_upgradeable_protocol_signature():
 def test_immutable_signature_is_bounded_not_migrated():
     a = run(_signer("protocol", "false"))
     assert not any(f.rule.id == "quantum-vulnerable-signature" for f in a.findings)
+    f = next(f for f in a.findings if f.rule.id == "unupgradeable-signature-check")
+    assert (f.subject, f.group, f.deadline) == ("evm:1:0x10", "bounded", None)
     c = Bom(a.doc).get("evm:1:0x10")
     assert c.prop("migration-deadline") is None
+    assert c.prop("fallback") == "bound-exposure"
 
 
 def test_user_findings_are_capped_at_info():
