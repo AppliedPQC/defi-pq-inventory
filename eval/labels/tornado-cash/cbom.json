@@ -1,0 +1,411 @@
+{
+  "bomFormat": "CycloneDX",
+  "specVersion": "1.6",
+  "version": 1,
+  "metadata": {
+    "timestamp": "2026-12-08T00:00:00Z",
+    "component": {
+      "type": "application",
+      "bom-ref": "protocol:tornado-cash-100eth",
+      "name": "Tornado Cash, 100 ETH pool (Ethereum)"
+    },
+    "properties": [
+      {
+        "name": "appliedpqc:defi:block",
+        "value": "1:26583771"
+      },
+      {
+        "name": "appliedpqc:defi:mode",
+        "value": "dataset"
+      },
+      {
+        "name": "appliedpqc:defi:note",
+        "value": "hand-written; A1 input and evaluation label"
+      }
+    ]
+  },
+  "components": [
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "algorithm:groth16-bn254",
+      "name": "Groth16 over BN254",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "other",
+          "cryptoFunctions": [
+            "verify"
+          ],
+          "curve": "BN254",
+          "classicalSecurityLevel": 100,
+          "nistQuantumSecurityLevel": 0
+        }
+      },
+      "properties": [
+        {
+          "name": "appliedpqc:defi:surface",
+          "value": "proof-system"
+        },
+        {
+          "name": "appliedpqc:defi:owner",
+          "value": "protocol"
+        },
+        {
+          "name": "appliedpqc:defi:threat-class",
+          "value": "both"
+        },
+        {
+          "name": "appliedpqc:defi:margin-trend",
+          "value": "eroding"
+        },
+        {
+          "name": "appliedpqc:defi:security-margin-source",
+          "value": "CFRG draft-irtf-cfrg-pairing-friendly-curves-14 (at most 100 bits); EIP-2537 states 80; Botrel ePrint 2026/2831 (2^95.4 scalar instructions); EF warning 2026-12-06 treats BN254 as insecure"
+        },
+        {
+          "name": "appliedpqc:defi:detector",
+          "value": "hand"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "algorithm:bn254-precompiles",
+      "name": "BN254 precompiles: ECADD 0x06, ECMUL 0x07, ECPAIRING 0x08",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "other",
+          "cryptoFunctions": [
+            "verify"
+          ],
+          "curve": "BN254",
+          "classicalSecurityLevel": 100,
+          "nistQuantumSecurityLevel": 0
+        }
+      },
+      "properties": [
+        {
+          "name": "appliedpqc:defi:surface",
+          "value": "evm-precompiles"
+        },
+        {
+          "name": "appliedpqc:defi:owner",
+          "value": "base-layer"
+        },
+        {
+          "name": "appliedpqc:defi:threat-class",
+          "value": "both"
+        },
+        {
+          "name": "appliedpqc:defi:margin-trend",
+          "value": "eroding"
+        },
+        {
+          "name": "appliedpqc:defi:security-margin-source",
+          "value": "CFRG draft-irtf-cfrg-pairing-friendly-curves-14 (at most 100 bits); EIP-2537 states 80; Botrel ePrint 2026/2831 (2^95.4 scalar instructions); EF warning 2026-12-06 treats BN254 as insecure"
+        },
+        {
+          "name": "appliedpqc:defi:detector",
+          "value": "hand"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "algorithm:pedersen-babyjubjub",
+      "name": "Pedersen hash on Baby Jubjub (circomlib)",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "hash",
+          "cryptoFunctions": [
+            "digest"
+          ],
+          "curve": "Baby Jubjub",
+          "nistQuantumSecurityLevel": 0
+        }
+      },
+      "properties": [
+        {
+          "name": "appliedpqc:defi:surface",
+          "value": "data-commitments"
+        },
+        {
+          "name": "appliedpqc:defi:owner",
+          "value": "protocol"
+        },
+        {
+          "name": "appliedpqc:defi:threat-class",
+          "value": "quantum"
+        },
+        {
+          "name": "appliedpqc:defi:margin-trend",
+          "value": "stable"
+        },
+        {
+          "name": "appliedpqc:defi:evidence-source",
+          "value": "published-document"
+        },
+        {
+          "name": "appliedpqc:defi:detector",
+          "value": "hand"
+        },
+        {
+          "name": "appliedpqc:defi:note",
+          "value": "Deposit commitment Pedersen(nullifier||secret) and nullifier hash Pedersen(nullifier). Computed in the circuit and by the client, so no contract code shows it; see https://github.com/tornadocash/tornado-core/blob/1ef6a263ac6a/circuits/withdraw.circom#L12-L13"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "algorithm:mimc-sponge",
+      "name": "MiMC-Sponge over the BN254 scalar field",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "hash",
+          "cryptoFunctions": [
+            "digest"
+          ]
+        }
+      },
+      "properties": [
+        {
+          "name": "appliedpqc:defi:surface",
+          "value": "data-commitments"
+        },
+        {
+          "name": "appliedpqc:defi:owner",
+          "value": "protocol"
+        },
+        {
+          "name": "appliedpqc:defi:threat-class",
+          "value": "quantum"
+        },
+        {
+          "name": "appliedpqc:defi:margin-trend",
+          "value": "stable"
+        },
+        {
+          "name": "appliedpqc:defi:detector",
+          "value": "hand"
+        }
+      ]
+    },
+    {
+      "type": "application",
+      "bom-ref": "evm:1:0xa160cdab225685da1d56aa342ad8841c3b53f291",
+      "name": "TornadoCash_eth (100 ETH pool)",
+      "properties": [
+        {
+          "name": "appliedpqc:defi:owner",
+          "value": "protocol"
+        },
+        {
+          "name": "appliedpqc:defi:upgradeable",
+          "value": "false"
+        },
+        {
+          "name": "appliedpqc:defi:block",
+          "value": "1:26583771"
+        },
+        {
+          "name": "appliedpqc:defi:evidence-source",
+          "value": "chain"
+        },
+        {
+          "name": "appliedpqc:defi:detector",
+          "value": "hand"
+        },
+        {
+          "name": "appliedpqc:defi:note",
+          "value": "No authority finding: operator() returns the zero address, so the onlyOperator functions updateVerifier and changeOperator cannot be called"
+        }
+      ],
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "sourcify:1:0xa160cdab225685da1d56aa342ad8841c3b53f291/TornadoCash_eth.sol",
+            "line": 196,
+            "symbol": "onlyOperator"
+          },
+          {
+            "location": "sourcify:1:0xa160cdab225685da1d56aa342ad8841c3b53f291/TornadoCash_eth.sol",
+            "line": 252,
+            "symbol": "withdraw"
+          },
+          {
+            "location": "sourcify:1:0xa160cdab225685da1d56aa342ad8841c3b53f291/TornadoCash_eth.sol",
+            "line": 281,
+            "symbol": "updateVerifier"
+          },
+          {
+            "location": "sourcify:1:0xa160cdab225685da1d56aa342ad8841c3b53f291/TornadoCash_eth.sol",
+            "line": 286,
+            "symbol": "changeOperator"
+          }
+        ]
+      }
+    },
+    {
+      "type": "application",
+      "bom-ref": "evm:1:0xce172ce1f20ec0b3728c9965470eaf994a03557a",
+      "name": "Verifier",
+      "properties": [
+        {
+          "name": "appliedpqc:defi:finding",
+          "value": "proof-verify"
+        },
+        {
+          "name": "appliedpqc:defi:surface",
+          "value": "proof-system"
+        },
+        {
+          "name": "appliedpqc:defi:owner",
+          "value": "protocol"
+        },
+        {
+          "name": "appliedpqc:defi:upgradeable",
+          "value": "false"
+        },
+        {
+          "name": "appliedpqc:defi:fallback",
+          "value": "bound-exposure"
+        },
+        {
+          "name": "appliedpqc:defi:block",
+          "value": "1:26583771"
+        },
+        {
+          "name": "appliedpqc:defi:evidence-source",
+          "value": "chain"
+        },
+        {
+          "name": "appliedpqc:defi:detector",
+          "value": "hand"
+        },
+        {
+          "name": "appliedpqc:defi:confidence",
+          "value": "high"
+        }
+      ],
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "sourcify:1:0xce172ce1f20ec0b3728c9965470eaf994a03557a/Verifier.sol",
+            "line": 74,
+            "symbol": "Pairing.plus"
+          },
+          {
+            "location": "sourcify:1:0xce172ce1f20ec0b3728c9965470eaf994a03557a/Verifier.sol",
+            "line": 95,
+            "symbol": "Pairing.scalar_mul"
+          },
+          {
+            "location": "sourcify:1:0xce172ce1f20ec0b3728c9965470eaf994a03557a/Verifier.sol",
+            "line": 138,
+            "symbol": "Pairing.pairing"
+          },
+          {
+            "location": "evm:1:0xce172ce1f20ec0b3728c9965470eaf994a03557a#runtime",
+            "offset": 2226,
+            "additionalContext": "STATICCALL to 0x06 (PUSH1 0x06, PUSH2 0x07d0, GAS, SUB)"
+          },
+          {
+            "location": "evm:1:0xce172ce1f20ec0b3728c9965470eaf994a03557a#runtime",
+            "offset": 2375,
+            "additionalContext": "STATICCALL to 0x07 (PUSH1 0x07, PUSH2 0x07d0, GAS, SUB)"
+          },
+          {
+            "location": "evm:1:0xce172ce1f20ec0b3728c9965470eaf994a03557a#runtime",
+            "offset": 3124,
+            "additionalContext": "STATICCALL to 0x08 (PUSH1 0x08, PUSH2 0x07d0, GAS, SUB)"
+          }
+        ]
+      }
+    },
+    {
+      "type": "library",
+      "bom-ref": "evm:1:0x83584f83f26af4edda9cbe8c730bc87c364b28fe",
+      "name": "Hasher (MiMCSponge library, linked into the pool)",
+      "properties": [
+        {
+          "name": "appliedpqc:defi:finding",
+          "value": "dependency"
+        },
+        {
+          "name": "appliedpqc:defi:surface",
+          "value": "data-commitments"
+        },
+        {
+          "name": "appliedpqc:defi:owner",
+          "value": "protocol"
+        },
+        {
+          "name": "appliedpqc:defi:upgradeable",
+          "value": "false"
+        },
+        {
+          "name": "appliedpqc:defi:block",
+          "value": "1:26583771"
+        },
+        {
+          "name": "appliedpqc:defi:evidence-source",
+          "value": "chain"
+        },
+        {
+          "name": "appliedpqc:defi:detector",
+          "value": "hand"
+        }
+      ],
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "sourcify:1:0xa160cdab225685da1d56aa342ad8841c3b53f291/TornadoCash_eth.sol",
+            "line": 61,
+            "symbol": "Hasher.MiMCSponge"
+          },
+          {
+            "location": "evm:1:0xa160cdab225685da1d56aa342ad8841c3b53f291#runtime",
+            "offset": 2702,
+            "additionalContext": "DELEGATECALL to the linked Hasher library"
+          },
+          {
+            "location": "evm:1:0xa160cdab225685da1d56aa342ad8841c3b53f291#runtime",
+            "offset": 2864,
+            "additionalContext": "DELEGATECALL to the linked Hasher library"
+          }
+        ]
+      }
+    }
+  ],
+  "dependencies": [
+    {
+      "ref": "evm:1:0xa160cdab225685da1d56aa342ad8841c3b53f291",
+      "dependsOn": [
+        "evm:1:0xce172ce1f20ec0b3728c9965470eaf994a03557a",
+        "evm:1:0x83584f83f26af4edda9cbe8c730bc87c364b28fe",
+        "algorithm:pedersen-babyjubjub"
+      ]
+    },
+    {
+      "ref": "evm:1:0xce172ce1f20ec0b3728c9965470eaf994a03557a",
+      "dependsOn": [
+        "algorithm:groth16-bn254"
+      ]
+    },
+    {
+      "ref": "algorithm:groth16-bn254",
+      "dependsOn": [
+        "algorithm:bn254-precompiles"
+      ]
+    },
+    {
+      "ref": "evm:1:0x83584f83f26af4edda9cbe8c730bc87c364b28fe",
+      "dependsOn": [
+        "algorithm:mimc-sponge"
+      ]
+    }
+  ]
+}
