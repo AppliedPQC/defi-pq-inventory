@@ -483,7 +483,7 @@ import = ["plysec-cbom.json"]
 
 ## Implementation
 
-`pqinv` is Python 3.11+, packaged with uv, the same toolchain as pqc-tls-bench.
+`pqinv` is Python 3.11+, packaged with uv.
 L2BEAT discovery is TypeScript; `pqinv` runs its `l2b discover` command as a
 pinned subprocess and reads `discovered.json`, so the two do not share a
 runtime.
