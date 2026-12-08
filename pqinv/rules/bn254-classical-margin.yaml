@@ -1,0 +1,16 @@
+id: bn254-classical-margin
+severity: critical
+title: BN254 margin eroded below an acceptable threshold (classical)
+# Not a quantum rule. Fires with or without a quantum computer.
+threatClass: classical
+target: [algorithm]
+condition:
+  curve: [BN254, BN128, alt_bn128, BN256]
+  classicalSecurityLevel: {lte: 100}
+action: >
+  Treat as insecure, per the Ethereum Foundation's warning. Where the verifier
+  cannot be changed, bound the exposure or advise withdrawal; where it can,
+  plan the move off BN254 and re-examine defence in depth meanwhile.
+reference:
+  - https://blog.ethereum.org/2026/12/06/bn254-security-warning
+  - https://eprint.iacr.org/2026/2831

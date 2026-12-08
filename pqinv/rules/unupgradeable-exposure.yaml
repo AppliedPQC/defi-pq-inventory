@@ -1,0 +1,12 @@
+id: unupgradeable-exposure
+severity: high
+title: Exposed surface cannot be migrated
+threatClass: both
+target: [contract]
+condition:
+  upgradeable: false
+  threatClass: {any: [classical, quantum]}
+  marginTrend: [eroding, broken]
+action: >
+  No migration path exists. Bound the exposure, or advise users to exit.
+  Do not report a migration deadline as if one could be met.

@@ -1,0 +1,81 @@
+# The margin table: one entry per algorithm family, each with its source.
+#
+# classicalSecurityLevel is in bits, as in CycloneDX. nistQuantumSecurityLevel is a
+# NIST category (0-6); 0 means Shor's algorithm breaks it. A bit count is never
+# given without a source; where no source gives one, the field is left out.
+#
+# An entry matches an algorithm component by its curve, or by a word in its name.
+
+- id: bn254
+  match: {curve: [BN254, BN128, alt_bn128, BN256]}
+  classicalSecurityLevel: 100
+  nistQuantumSecurityLevel: 0
+  threatClass: both
+  marginTrend: eroding
+  source: >-
+    About 100 bits: CFRG draft-irtf-cfrg-pairing-friendly-curves-14 (at most
+    100 bits after exTNFS) and Botrel, ePrint 2026/2831 (standard estimate about
+    100 bits; fully costed STNFS 2^95.4 scalar instructions). EIP-2537 states 80.
+    The Ethereum Foundation's warning of 2026-12-06 treats BN254 as insecure
+    against classical attackers.
+
+- id: bls12-381
+  match: {curve: [BLS12-381, BLS12_381, BLS12381]}
+  classicalSecurityLevel: 126
+  nistQuantumSecurityLevel: 0
+  threatClass: quantum
+  marginTrend: stable
+  source: >-
+    About 126 bits: Botrel, ePrint 2026/2831 (standard estimate about 126 bits;
+    fully costed STNFS 2^120.4 scalar instructions; "neither curve faces a
+    practical break today"). Shor computes discrete logarithms on it.
+
+- id: secp256k1
+  match: {curve: [secp256k1]}
+  classicalSecurityLevel: 128
+  nistQuantumSecurityLevel: 0
+  threatClass: quantum
+  marginTrend: stable
+  source: >-
+    128 bits: SEC 2 v2.0 (Certicom, 2010), Table 1. Shor computes discrete
+    logarithms on it; NIST IR 8547 deprecates ECDSA after 2030 and disallows it
+    after 2035.
+
+- id: p-256
+  match: {curve: [P-256, secp256r1, prime256v1]}
+  classicalSecurityLevel: 128
+  nistQuantumSecurityLevel: 0
+  threatClass: quantum
+  marginTrend: stable
+  source: >-
+    128 bits: NIST SP 800-57 Part 1 Rev. 5, Table 2 (elliptic curves of 256 to
+    383 bits). Shor computes discrete logarithms on it; NIST IR 8547 deprecates
+    ECDSA after 2030 and disallows it after 2035.
+
+- id: ed25519
+  match: {curve: [Ed25519, Curve25519, edwards25519]}
+  classicalSecurityLevel: 128
+  nistQuantumSecurityLevel: 0
+  threatClass: quantum
+  marginTrend: stable
+  source: >-
+    About 128 bits: RFC 8032, Section 1. Shor computes discrete logarithms on
+    it; NIST IR 8547 deprecates EdDSA after 2030 and disallows it after 2035.
+
+- id: baby-jubjub
+  match: {curve: [Baby Jubjub, BabyJubJub, babyjub]}
+  nistQuantumSecurityLevel: 0
+  threatClass: quantum
+  marginTrend: stable
+  source: >-
+    No bit count is taken from a reviewed source. An elliptic curve defined over
+    the BN254 scalar field (EIP-2494); Shor computes discrete logarithms on it.
+
+- id: mimc
+  match: {name: [MiMC]}
+  threatClass: quantum
+  marginTrend: stable
+  source: >-
+    No bit count is taken from a reviewed source. A hash over a prime field, not
+    an elliptic-curve construction: Shor does not apply, and Grover gives only a
+    quadratic speed-up.
